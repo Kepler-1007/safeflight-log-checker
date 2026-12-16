@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafeFlight Log Checker — post-flight safety review for small drone fleets</title>
+<meta name="description" content="Drop a drone flight log (CSV/JSON) and get a safety score, evidence-backed risk findings and a corrective-action checklist. Analysis runs 100% in your browser — logs are never uploaded.">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='7' cy='7' r='5' fill='none' stroke='%232563eb' stroke-width='2.5'/%3E%3Ccircle cx='25' cy='7' r='5' fill='none' stroke='%232563eb' stroke-width='2.5'/%3E%3Ccircle cx='7' cy='25' r='5' fill='none' stroke='%232563eb' stroke-width='2.5'/%3E%3Ccircle cx='25' cy='25' r='5' fill='none' stroke='%232563eb' stroke-width='2.5'/%3E%3Crect x='12' y='12' width='8' height='8' rx='2' fill='%232563eb'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="25" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="7" cy="25" r="5" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="25" cy="25" r="5" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="12" y="12" width="8" height="8" rx="2" fill="currentColor"/></svg>
+      <div>
+        <h1>SafeFlight Log Checker</h1>
+        <p class="tagline">Post-flight safety review for drone training schools &amp; small fleets — no safety officer required.</p>
+      </div>
+    </div>
+    <p class="privacy-badge">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9.3-8 11-4.5-1.7-8-6-8-11V5z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      100% private: your log is analysed locally in this browser tab and is <strong>never uploaded</strong>.
+    </p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card upload-card" aria-label="Upload a flight log">
+    <div id="dropzone" class="dropzone" tabindex="0" role="button"
+         aria-label="Drop a CSV or JSON flight log here, or click to choose a file">
+      <svg viewBox="0 0 24 24" class="dz-icon" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <p><strong>Drag &amp; drop a flight log</strong> (.csv or .json), or click to choose a file</p>
+      <p class="muted small">Columns: timestamp, altitude_m, battery_pct, gps_satellites, signal_pct, motor_temp_c, speed_mps, mode</p>
+      <input type="file" id="file-input" accept=".csv,.json,.txt,text/csv,application/json" hidden>
+    </div>
+    <div class="sample-row">
+      <span class="muted">No log handy?</span>
+      <button id="btn-sample-risky" class="btn btn-danger-outline" type="button">Try the risky sample flight</button>
+      <button id="btn-sample-normal" class="btn btn-outline" type="button">Try a healthy sample flight</button>
+      <a class="btn btn-ghost" href="samples/sample-risky.csv" download>Download sample CSV</a>
+    </div>
+    <p id="error" class="error" role="alert" hidden></p>
+  </section>
+
+  <section id="results" hidden aria-label="Analysis results">
+    <div class="results-head">
+      <h2 id="results-title">Safety report</h2>
+      <div class="results-actions">
+        <button id="btn-export" class="btn btn-primary" type="button">Export Markdown report</button>
+        <button id="btn-copy" class="btn btn-outline" type="button">Copy report</button>
+      </div>
+    </div>
+    <p id="parse-warnings" class="warnings" hidden></p>
+
+    <div class="grid grid-top">
+      <div class="card gauge-card">
+        <h3>Safety score</h3>
+        <div id="gauge"></div>
+        <p id="risk-level" class="risk-level"></p>
+        <p class="muted small">100 minus deductions per finding<br>(critical −18 · high −12 · medium −7 · low −3)</p>
+      </div>
+      <div class="card">
+        <h3>Flight summary</h3>
+        <dl id="summary" class="summary-grid"></dl>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Timeline</h3>
+      <p class="muted small">Dashed lines mark the safety thresholds used by the rule engine.</p>
+      <div id="charts" class="charts"></div>
+    </div>
+
+    <div class="grid grid-bottom">
+      <div class="card">
+        <h3 id="findings-title">Findings</h3>
+        <div id="findings"></div>
+      </div>
+      <div class="card">
+        <h3>Corrective-action checklist</h3>
+        <p class="muted small" id="checklist-progress"></p>
+        <div id="checklist"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-label="How it works">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><strong>Export</strong> a flight log from your training / fleet tool as CSV or JSON.</li>
+      <li><strong>Drop it here.</strong> Parsing and the 7-rule safety engine run entirely in your browser — nothing leaves the device, so student and client flight data stays private.</li>
+      <li><strong>Review &amp; act.</strong> Every finding shows the evidence numbers (what, when, how bad) and a concrete fix. Export the Markdown report for your training records.</li>
+    </ol>
+    <details>
+      <summary>Log format reference</summary>
+      <pre>timestamp,altitude_m,battery_pct,gps_satellites,signal_pct,motor_temp_c,speed_mps,mode
+0,0,96,13,88,62,0,GPS
+10,18,95,13,88,63,6.0,GPS
+...</pre>
+      <p class="muted small">
+        <code>timestamp</code> accepts ISO strings, epoch seconds/milliseconds, or plain seconds from takeoff.
+        Common aliases (<code>altitude</code>, <code>battery</code>, <code>gps</code>, <code>signal</code>, <code>speed</code>) are recognised.
+        Missing columns degrade gracefully: the related check is skipped and flagged, never assumed safe.
+        Malformed rows are skipped and counted.
+      </p>
+    </details>
+    <details>
+      <summary>The 7 safety rules</summary>
+      <ul class="rules-list">
+        <li><strong>Battery drain rate</strong> — flags &gt;8 %/min (critical &gt;15 %/min); a healthy pack drains ~3–5 %/min.</li>
+        <li><strong>GPS satellites</strong> — below 8 (critical below 6): position hold / RTH unreliable.</li>
+        <li><strong>Control-link signal</strong> — below 30% (critical below 15%).</li>
+        <li><strong>Altitude ceiling</strong> — above 120 m, the common VLOS limit; regulatory + manned-aircraft risk.</li>
+        <li><strong>Motor temperature</strong> — above 85 °C (critical above 100 °C).</li>
+        <li><strong>High speed + low battery</strong> — &gt;12 m/s below 30% battery: voltage-sag power-loss risk.</li>
+        <li><strong>Critical battery airborne</strong> — below 10% while still in the air.</li>
+      </ul>
+      <p class="muted small">Thresholds are training-fleet defaults, not a substitute for your local aviation regulations or the aircraft manual.</p>
+    </details>
+  </section>
+</main>
+
+<footer class="wrap muted small">
+  <p>SafeFlight Log Checker — built for the AWS Amplify Your Ideas hackathon (Social Good track).
+     Static site hosted on AWS Amplify; analysis runs client-side, so hosting cost ≈ $0 and flight data never leaves the user's device.</p>
+</footer>
+
+<script src="js/analyzer.js"></script>
+<script src="js/sample-data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

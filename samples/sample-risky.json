@@ -1,0 +1,122 @@
+[
+  {
+    "timestamp": 0,
+    "altitude_m": 0,
+    "battery_pct": 96,
+    "gps_satellites": 13,
+    "signal_pct": 88,
+    "motor_temp_c": 64,
+    "speed_mps": 6.0,
+    "mode": "GPS"
+  },
+  {
+    "timestamp": 10,
+    "altitude_m": 18,
+    "battery_pct": 95,
+    "gps_satellites": 13,
+    "signal_pct": 88,
+    "motor_temp_c": 65,
+    "speed_mps": 6.0,
+    "mode": "GPS"
+  },
+  {
+    "timestamp": 20,
+    "altitude_m": 36,
+    "battery_pct": 94,
+    "gps_satellites": 13,
+    "signal_pct": 88,
+    "motor_temp_c": 66,
+    "speed_mps": 6.0,
+    "mode": "GPS"
+  },
+  {
+    "timestamp": 30,
+    "altitude_m": 54,
+    "battery_pct": 93,
+    "gps_satellites": 13,
+    "signal_pct": 88,
+    "motor_temp_c": 67,
+    "speed_mps": 6.0,
+    "mode": "GPS"
+  },
+  {
+    "timestamp": 40,
+    "altitude_m": 72,
+    "battery_pct": 92,
+    "gps_satellites": 13,
+    "signal_pct": 88,
+    "motor_temp_c": 68,
+    "speed_mps": 6.0,
+    "mode": "GPS"
+  },
+  {
+    "timestamp": 50,
+    "altitude_m": 90,
+    "battery_pct": 90,
+    "gps_satellites": 13,
+    "signal_pct": 88,
+    "motor_temp_c": 69,
+    "speed_mps": 6.0,
+    "mode": "GPS"
+  },
+  {
+    "timestamp": 60,
+    "altitude_m": 108,
+    "battery_pct": 89,
+    "gps_satellites": 13,
+    "signal_pct": 88,
+    "motor_temp_c": 70,
+    "speed_mps": 6.0,
+    "mode": "GPS"
+  },
+  {
+    "timestamp": 70,
+    "altitude_m": 126,
+    "battery_pct": 88,
+    "gps_satellites": 13,
+    "signal_pct": 88,
+    "motor_temp_c": 71,
+    "speed_mps": 6.0,
+    "mode": "GPS"
+  },
+  {
+    "timestamp": 80,
+    "altitude_m": 135,
+    "battery_pct": 87,
+    "gps_satellites": 13,
+    "signal_pct": 88,
+    "motor_temp_c": 72,
+    "speed_mps": 11.0,
+    "mode": "GPS"
+  },
+  {
+    "timestamp": 90,
+    "altitude_m": 141,
+    "battery_pct": 86,
+    "gps_satellites": 13,
+    "signal_pct": 88,
+    "motor_temp_c": 73,
+    "speed_mps": 11.0,
+    "mode": "GPS"
+  },
+  {
+    "timestamp": 100,
+    "altitude_m": 147,
+    "battery_pct": 85,
+    "gps_satellites": 13,
+    "signal_pct": 88,
+    "motor_temp_c": 74,
+    "speed_mps": 11.0,
+    "mode": "GPS"
+  },
+  {
+    "timestamp": 110,
+    "altitude_m": 153,
+    "battery_pct": 84,
+    "gps_satellites": 13,
+    "signal_pct": 88,
+    "motor_temp_c": 75,
+    "speed_mps": 11.0,
+    "mode": "GPS"
+  }
+]
